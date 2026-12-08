@@ -134,14 +134,20 @@ export class StadiumSeatManager {
     this.lowPolyGeo = createLowPolySeatGeometry();
     this.highDetailGeo = createHighDetailSeatGeometry();
 
-    this.distantMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    this.distantMat = clearCoatSeats
+      ? new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          roughness: 0.34,
+          metalness: 0.08,
+        })
+      : new THREE.MeshLambertMaterial({ color: 0xffffff });
     this.detailMat = clearCoatSeats
       ? new THREE.MeshPhysicalMaterial({
           color: 0xffffff,
-          roughness: 0.36,
+          roughness: 0.28,
           metalness: 0.06,
-          clearcoat: 0.8,
-          clearcoatRoughness: 0.22,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.18,
         })
       : new THREE.MeshStandardMaterial({
           color: 0xffffff,

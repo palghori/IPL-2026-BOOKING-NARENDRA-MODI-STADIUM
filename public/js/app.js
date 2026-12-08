@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {
   SKYBOX_SUITES,
   STANDS,
@@ -162,7 +163,7 @@ class StadiumBookingApp {
     });
 
     this.composer = null;
-    this.ssaoPass = null;
+    this.gtaoPass = null;
     if (this.preset.enableAO) {
       this._initHQPostProcessing();
     }
@@ -173,7 +174,7 @@ class StadiumBookingApp {
       shadowMapSize: this.preset.shadowMapSize,
       enableAO: this.preset.enableAO,
       onDisableAO: () => {
-        if (this.ssaoPass) this.ssaoPass.enabled = false;
+        if (this.gtaoPass) this.gtaoPass.enabled = false;
         this.markDirty();
       },
       onStepDownDpr: (newDpr) => {
@@ -213,6 +214,7 @@ class StadiumBookingApp {
     const rt = new THREE.WebGLRenderTarget(w, h, {
       type: THREE.HalfFloatType,
       format: THREE.RGBAFormat,
+      samples: 4, // 4x MSAA preserves razor-sharp edges & eliminates seat moire
     });
     this.composer = new EffectComposer(this.renderer, rt);
     this.composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.preset.dprMax));
@@ -221,11 +223,21 @@ class StadiumBookingApp {
     const renderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(renderPass);
 
-    this.ssaoPass = new SSAOPass(this.scene, this.camera, w, h, 24);
-    this.ssaoPass.kernelRadius = 2.4;
-    this.ssaoPass.minDistance = 0.002;
-    this.ssaoPass.maxDistance = 0.14;
-    this.composer.addPass(this.ssaoPass);
+    // Smooth, noise-free Ground-Truth Ambient Occlusion tuned for stadium scale
+    this.gtaoPass = new GTAOPass(this.scene, this.camera, w, h);
+    this.gtaoPass.blendIntensity = 0.42;
+    this.gtaoPass.updateGtaoMaterial({
+      radius: 1.2,
+      distanceExponent: 1.6,
+      thickness: 2.0,
+      scale: 1.0,
+      samples: 16,
+    });
+    this.composer.addPass(this.gtaoPass);
+
+    // Subtle broadcast bloom on floodlights, scoreboards, and sun highlights
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.16, 0.35, 0.94);
+    this.composer.addPass(bloomPass);
 
     const outputPass = new OutputPass();
     this.composer.addPass(outputPass);
@@ -275,6 +287,7 @@ class StadiumBookingApp {
       buildPhotorealEnvironment(this.scene, this.renderer, {
         useSmallSky: this.preset.useSmallSky,
         shadowMapSize: this.preset.shadowMapSize,
+        isHQ: this.preset.isHQ,
       }),
     ]);
     this.envRig = envRig;
@@ -1096,7 +1109,7 @@ class StadiumBookingApp {
     }
 
     this.screenManager.render(this.camera);
-    if (this.composer && this.ssaoPass && this.ssaoPass.enabled) {
+    if (this.composer) {
       this.composer.render();
     } else {
       this.renderer.render(this.scene, this.camera);

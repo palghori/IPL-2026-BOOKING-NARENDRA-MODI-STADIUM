@@ -27,7 +27,7 @@ function loadTextureWebP(loader, url, repeatX, repeatY, isColor = true, anisotro
 export async function buildPhotorealEnvironment(
   scene,
   renderer,
-  { useSmallSky = false, shadowMapSize = 2048 } = {}
+  { useSmallSky = false, shadowMapSize = 2048, isHQ = false } = {}
 ) {
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const texLoader = new THREE.TextureLoader();
@@ -63,29 +63,36 @@ export async function buildPhotorealEnvironment(
 
   scene.environment = envMap;
   scene.background = hdrTex;
-  scene.backgroundBlurriness = 0.02;
-  scene.environmentIntensity = 0.85;
-  scene.fog = new THREE.FogExp2('#c7d8e8', 0.00062);
+  scene.backgroundBlurriness = isHQ ? 0.0 : 0.02;
+  scene.environmentIntensity = isHQ ? 1.15 : 0.85;
+  scene.fog = new THREE.FogExp2('#c7d8e8', isHQ ? 0.00048 : 0.00062);
 
   // 2. Align Directional Sun Light with the photographed sun in the HDRI
   const sunDir = new THREE.Vector3(sunJson.x, sunJson.y, sunJson.z).normalize();
-  const sunLight = new THREE.DirectionalLight('#fff4e0', 3.0);
+  const sunLight = new THREE.DirectionalLight('#fff4e0', isHQ ? 3.35 : 3.0);
   sunLight.position.copy(sunDir).multiplyScalar(340);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(shadowMapSize, shadowMapSize);
   sunLight.shadow.camera.near = 60;
   sunLight.shadow.camera.far = 720;
-  const frustumHalf = 175;
+  const frustumHalf = isHQ ? 164 : 175;
   sunLight.shadow.camera.left = -frustumHalf;
   sunLight.shadow.camera.right = frustumHalf;
   sunLight.shadow.camera.top = frustumHalf;
   sunLight.shadow.camera.bottom = -frustumHalf;
-  sunLight.shadow.bias = -0.00045;
-  sunLight.shadow.normalBias = 0.04;
+  sunLight.shadow.bias = isHQ ? -0.00028 : -0.00045;
+  sunLight.shadow.normalBias = isHQ ? 0.025 : 0.04;
   scene.add(sunLight);
 
-  const hemiFill = new THREE.HemisphereLight('#bfe0ff', '#3a4a38', 0.55);
+  const hemiFill = new THREE.HemisphereLight('#bfe0ff', '#3a4a38', isHQ ? 0.72 : 0.55);
   scene.add(hemiFill);
+
+  if (isHQ) {
+    // Subtle opposite sky-bounce rim fill for shaded stands in HQ mode
+    const rimFill = new THREE.DirectionalLight('#d8ecff', 0.65);
+    rimFill.position.set(-sunDir.x * 260, 140, -sunDir.z * 260);
+    scene.add(rimFill);
+  }
 
   // 3. Cantilever Stadium Roof Trusses (throw real-time shadow stripes across the seats)
   const trussGroup = new THREE.Group();
