@@ -164,6 +164,10 @@ export class SkyboxManager {
     }
   }
 
+  setVisible(visible) {
+    this.group.visible = Boolean(visible);
+  }
+
   getSuiteData(skyboxId) {
     return this.suiteMap.get(skyboxId) || this.suiteMap.get(SKYBOX_SUITES[0].id);
   }

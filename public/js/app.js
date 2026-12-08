@@ -1068,6 +1068,7 @@ class StadiumBookingApp {
   }
 
   _updateUiForMode() {
+    this.skyboxManager.setVisible(this.mode !== 'BLOCK' && this.mode !== 'SEAT');
     this.btnBack.classList.toggle('hidden', this.mode === 'AERIAL');
     this.standQuickbar.classList.toggle('hidden', this.mode !== 'AERIAL');
     this.seatCard.classList.toggle('hidden', this.mode !== 'SEAT' && this.mode !== 'SKYBOX');
