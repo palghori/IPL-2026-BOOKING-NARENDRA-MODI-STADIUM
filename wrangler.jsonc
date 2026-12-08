@@ -1,7 +1,12 @@
 {
   "name": "narendra-modi-stadium-booking",
   "compatibility_date": "2026-12-01",
+  "main": "src/worker.js",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "BACKEND_URL": "https://ipl-2026-booking-narendra-modi-stadium-production.up.railway.app"
   }
 }
