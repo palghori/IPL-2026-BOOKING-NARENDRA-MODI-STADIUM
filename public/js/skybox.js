@@ -74,10 +74,15 @@ export class SkyboxManager {
       boxGroup.lookAt(0, sy, 0);
 
       // Floor deck (11.4m wide to fit 6 spacious armchairs)
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.3, 6.4), floorMat);
-      floor.position.set(0, -0.15, 0);
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.45, 6.4), floorMat);
+      floor.position.set(0, -0.22, 0);
       floor.receiveShadow = true;
       boxGroup.add(floor);
+
+      // Architectural structural support plinth & cantilever brackets anchoring box to bowl ring
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(11.0, 2.8, 5.4), wallMat);
+      plinth.position.set(0, -1.65, -0.4);
+      boxGroup.add(plinth);
 
       // Ceiling slab
       const ceiling = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.25, 6.4), ceilingMat);
