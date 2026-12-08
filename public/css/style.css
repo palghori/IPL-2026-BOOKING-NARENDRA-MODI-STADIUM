@@ -616,8 +616,103 @@ body {
 }
 
 .loading-box {
+  position: relative;
+  z-index: 2;
   width: min(320px, 85vw);
   text-align: center;
+}
+
+.preloader-sketches {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sketch-item {
+  position: absolute;
+  fill: none;
+  stroke: rgba(138, 172, 224, 0.14);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  will-change: transform, opacity;
+}
+
+.sketch-bat {
+  top: 9%;
+  left: 8%;
+  animation: sketchDriftA 18s ease-in-out infinite;
+}
+
+.sketch-stumps {
+  top: 12%;
+  right: 10%;
+  animation: sketchDriftB 21s ease-in-out infinite;
+}
+
+.sketch-ball {
+  top: 56%;
+  left: 12%;
+  animation: sketchDriftC 15s ease-in-out infinite;
+}
+
+.sketch-gloves {
+  bottom: 10%;
+  right: 14%;
+  animation: sketchDriftA 19s ease-in-out infinite reverse;
+}
+
+.sketch-pads {
+  bottom: 8%;
+  left: 34%;
+  animation: sketchDriftB 23s ease-in-out infinite;
+}
+
+.sketch-bat-2 {
+  top: 46%;
+  right: 6%;
+  animation: sketchDriftC 20s ease-in-out infinite reverse;
+}
+
+.sketch-ball-2 {
+  top: 14%;
+  left: 44%;
+  animation: sketchDriftA 16s ease-in-out infinite;
+}
+
+@keyframes sketchDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-10deg) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(26px, -22px, 0) rotate(8deg) scale(1.04);
+    opacity: 0.95;
+  }
+}
+
+@keyframes sketchDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate3d(-24px, 20px, 0) rotate(-9deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes sketchDriftC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(20px, 18px, 0) rotate(18deg);
+    opacity: 0.92;
+  }
 }
 
 .preloader-stage {

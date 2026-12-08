@@ -167,6 +167,65 @@
 
   <!-- Animated Cricket-Ball Preloader (transform & opacity only) -->
   <div id="loading-overlay" class="loading-overlay">
+    <!-- Floating outline-only cricket sketches integrated with background -->
+    <div class="preloader-sketches" aria-hidden="true">
+      <!-- 1. Cricket Bat -->
+      <svg class="sketch-item sketch-bat" viewBox="0 0 100 180" width="110" height="198">
+        <path d="M44 10 L56 10 L55 58 L68 68 L68 158 Q50 172 32 158 L32 68 L45 58 Z" />
+        <line x1="44" y1="22" x2="56" y2="22" />
+        <line x1="44" y1="34" x2="56" y2="34" />
+        <line x1="45" y1="46" x2="55" y2="46" />
+        <line x1="50" y1="64" x2="50" y2="154" />
+      </svg>
+
+      <!-- 2. Cricket Ball -->
+      <svg class="sketch-item sketch-ball" viewBox="0 0 100 100" width="88" height="88">
+        <circle cx="50" cy="50" r="38" />
+        <path d="M26 22 Q54 50 26 78" stroke-dasharray="5 4" />
+        <path d="M33 17 Q61 50 33 83" stroke-dasharray="5 4" />
+      </svg>
+
+      <!-- 3. Stumps & Bails -->
+      <svg class="sketch-item sketch-stumps" viewBox="0 0 120 160" width="124" height="165">
+        <rect x="26" y="34" width="8" height="114" rx="4" />
+        <rect x="56" y="34" width="8" height="114" rx="4" />
+        <rect x="86" y="34" width="8" height="114" rx="4" />
+        <path d="M24 30 Q43 22 60 30" />
+        <path d="M60 30 Q77 22 96 30" />
+        <line x1="12" y1="148" x2="108" y2="148" />
+      </svg>
+
+      <!-- 4. Batting Gloves -->
+      <svg class="sketch-item sketch-gloves" viewBox="0 0 120 130" width="116" height="126">
+        <path d="M34 114 L34 86 L24 62 Q22 54 28 52 Q34 50 38 60 L40 40 Q42 32 48 32 Q54 32 54 42 L56 26 Q58 18 64 18 Q70 18 70 28 L72 30 Q76 22 82 24 Q88 26 86 36 L84 68 L82 114 Z" />
+        <line x1="34" y1="92" x2="82" y2="92" />
+        <line x1="42" y1="62" x2="78" y2="62" />
+        <line x1="40" y1="74" x2="80" y2="74" />
+      </svg>
+
+      <!-- 5. Cricket Leg Pads -->
+      <svg class="sketch-item sketch-pads" viewBox="0 0 120 170" width="112" height="158">
+        <path d="M36 16 Q60 6 84 16 L88 52 L82 146 Q60 158 38 146 L32 52 Z" />
+        <path d="M36 42 Q60 34 84 42" />
+        <path d="M38 64 Q60 56 82 64" />
+        <line x1="50" y1="62" x2="50" y2="144" />
+        <line x1="60" y1="60" x2="60" y2="148" />
+        <line x1="70" y1="62" x2="70" y2="144" />
+        <line x1="28" y1="98" x2="36" y2="98" />
+        <line x1="84" y1="98" x2="92" y2="98" />
+      </svg>
+
+      <!-- 6. Secondary Bat & Ball accents -->
+      <svg class="sketch-item sketch-bat-2" viewBox="0 0 100 180" width="84" height="150">
+        <path d="M44 10 L56 10 L55 58 L68 68 L68 158 Q50 172 32 158 L32 68 L45 58 Z" />
+        <line x1="50" y1="64" x2="50" y2="154" />
+      </svg>
+      <svg class="sketch-item sketch-ball-2" viewBox="0 0 100 100" width="64" height="64">
+        <circle cx="50" cy="50" r="38" />
+        <path d="M26 22 Q54 50 26 78" stroke-dasharray="5 4" />
+      </svg>
+    </div>
+
     <div class="loading-box">
       <div class="preloader-stage" aria-hidden="true">
         <div class="preloader-glow"></div>
