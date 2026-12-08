@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Narendra Modi Stadium · IPL 2026 3D Seat Picker</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage-root">
+    <div id="css3d-layer" aria-hidden="true"></div>
+    <canvas id="webgl-canvas"></canvas>
+  </div>
+
+  <!-- Top HUD Bar -->
+  <header class="top-bar">
+    <div class="brand-cluster">
+      <button id="btn-back" class="icon-btn hidden" type="button" title="Go back (Esc)" aria-label="Go back">
+        ← Back
+      </button>
+      <div class="brand-title">
+        <span class="badge-ipl">IPL 2026 · AHMEDABAD</span>
+        <h1>Narendra Modi Stadium</h1>
+      </div>
+    </div>
+
+    <div class="fixture-cluster">
+      <label for="match-select" class="sr-only">Select Match</label>
+      <select id="match-select" class="match-select" title="Choose Gujarat Titans Home Fixture"></select>
+    </div>
+
+    <div class="action-cluster">
+      <button id="btn-refresh" class="pill-btn" type="button" title="Reload stadium">
+        ↻ Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Breadcrumbs -->
+  <nav id="breadcrumbs" class="breadcrumbs" aria-label="Navigation steps">
+    <button type="button" data-step="AERIAL" class="crumb active">Stadium</button>
+  </nav>
+
+  <!-- Floating Hover / Tap Info Chip -->
+  <div id="hover-chip" class="hover-chip hidden" role="status" aria-live="polite"></div>
+
+  <!-- Quick Stand Selector Bar in Aerial View (especially helpful on mobile & quick jump) -->
+  <div id="stand-quickbar" class="stand-quickbar"></div>
+
+  <!-- Seat Chosen / Skybox Upgrade Card -->
+  <aside id="seat-card" class="seat-card hidden" aria-live="polite">
+    <div class="seat-card-media">
+      <img id="seat-preview-img" alt="View from selected seat" />
+      <span class="preview-badge">YOUR VIEW</span>
+    </div>
+    <div class="seat-card-body">
+      <div class="seat-card-kicker" id="card-kicker">SOUTH PAVILION · LOWER TIER</div>
+      <h2 id="card-title">Block E · Row 12 · Seat 18</h2>
+      <div class="seat-card-meta" id="card-meta">Gate 2A · Gallery Sections</div>
+      <div class="seat-card-price" id="card-price">₹3,000</div>
+
+      <select id="skybox-select" class="skybox-select hidden" aria-label="Choose Skybox Suite"></select>
+
+      <div class="seat-card-actions" id="card-actions-seat">
+        <button id="btn-upgrade" class="btn-upgrade" type="button">
+          Upgrade · +₹22,000
+        </button>
+        <button id="btn-keep-seat" class="btn-primary" type="button">
+          Keep my seat
+        </button>
+      </div>
+
+      <div class="seat-card-actions hidden" id="card-actions-skybox">
+        <button id="btn-skybox-view" class="btn-primary" type="button">
+          View from Skybox
+        </button>
+        <button id="btn-skybox-book" class="btn-upgrade" type="button">
+          Book Skybox Seats
+        </button>
+        <button id="btn-skybox-back" class="btn-secondary full-span" type="button">
+          Back to bowl seat
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- First-Person View Controls -->
+  <div id="view-hud" class="view-hud hidden">
+    <div class="view-hint">Drag to look around · Scroll or pinch to zoom</div>
+    <div class="view-actions">
+      <button id="btn-choose-another" class="btn-secondary" type="button">Choose another seat</button>
+      <button id="btn-confirm-open" class="btn-primary" type="button">Confirm ticket</button>
+    </div>
+  </div>
+
+  <!-- Booking Confirmation / QR Ticket Modal -->
+  <div id="ticket-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-card">
+      <button id="btn-modal-close" class="modal-close" type="button" aria-label="Close">✕</button>
+
+      <!-- Step A: Quick Fan Details Form -->
+      <form id="booking-form" class="booking-form">
+        <span class="badge-ipl">CHECKOUT · NARENDRA MODI STADIUM</span>
+        <h2 id="modal-heading">Complete Your Booking</h2>
+        <p id="checkout-summary" class="checkout-summary"></p>
+
+        <div id="skybox-qty-group" class="field hidden">
+          <div class="qty-header">
+            <span>How many Skybox seats?</span>
+            <span id="skybox-avail-badge" class="avail-badge">4 of 6 available</span>
+          </div>
+          <div class="qty-stepper">
+            <button id="btn-qty-minus" type="button" class="qty-btn" aria-label="Decrease seats">−</button>
+            <input id="skybox-qty" type="number" min="1" max="6" value="1" />
+            <button id="btn-qty-plus" type="button" class="qty-btn" aria-label="Increase seats">+</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Full Name</span>
+          <input id="fan-name" type="text" required value="Aarav Patel" placeholder="Enter your name" />
+        </label>
+        <label class="field">
+          <span>Email for E-Ticket</span>
+          <input id="fan-email" type="email" required value="aarav.patel@example.in" placeholder="you@example.com" />
+        </label>
+
+        <div id="checkout-error" class="form-error hidden"></div>
+        <button id="btn-submit-booking" class="btn-primary full-width" type="submit">
+          Issue QR Ticket &amp; Mark Seat Taken
+        </button>
+      </form>
+
+      <!-- Step B: Confirmed Digital QR Ticket -->
+      <div id="ticket-confirmed" class="ticket-confirmed hidden">
+        <div class="ticket-header">
+          <span class="confirmed-pill">✓ CONFIRMED</span>
+          <span id="ticket-code" class="ticket-code">NMS-33-XXXXXX</span>
+        </div>
+        <h2 id="ticket-match">Gujarat Titans vs Mumbai Indians</h2>
+        <p id="ticket-datetime" class="ticket-datetime"></p>
+
+        <div class="ticket-qr-wrap">
+          <div id="ticket-qr-svg" class="ticket-qr"></div>
+          <div class="ticket-details">
+            <div><span class="lbl">Stand / Block</span><strong id="t-seat-label"></strong></div>
+            <div><span class="lbl">Gate</span><strong id="t-gate"></strong></div>
+            <div><span class="lbl">Fan</span><strong id="t-fan"></strong></div>
+            <div><span class="lbl">Total Paid</span><strong id="t-price"></strong></div>
+          </div>
+        </div>
+
+        <button id="btn-done-aerial" class="btn-primary full-width" type="button">
+          Back to Stadium Aerial View
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Animated Cricket-Ball Preloader (transform & opacity only) -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-box">
+      <div class="preloader-stage" aria-hidden="true">
+        <div class="preloader-glow"></div>
+        <div class="preloader-ball-bounce">
+          <div class="preloader-ball-spin">
+            <svg viewBox="0 0 80 80" width="66" height="66" class="cricket-ball-svg">
+              <defs>
+                <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="55%" stop-color="#b91c1c" />
+                  <stop offset="100%" stop-color="#450a0a" />
+                </radialGradient>
+              </defs>
+              <circle cx="40" cy="40" r="36" fill="url(#ballGrad)" />
+              <path d="M 18 14 Q 42 40 18 66" fill="none" stroke="#fef2f2" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" />
+              <path d="M 23 11 Q 47 40 23 69" fill="none" stroke="#fecaca" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="loading-title">Narendra Modi Stadium</div>
+      <div class="loading-sub" id="loading-status">Loading 3D Bowl &amp; 132,000 Seats…</div>
+      <div class="loading-track"><div id="loading-bar" class="loading-bar"></div></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
