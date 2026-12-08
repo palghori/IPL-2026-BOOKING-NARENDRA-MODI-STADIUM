@@ -79,9 +79,9 @@ export class SkyboxManager {
       floor.receiveShadow = true;
       boxGroup.add(floor);
 
-      // Architectural structural support plinth & cantilever brackets anchoring box to bowl ring
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(11.0, 2.8, 5.4), wallMat);
-      plinth.position.set(0, -1.65, -0.4);
+      // Architectural structural support plinth anchoring box onto upper rim
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.9, 5.4), wallMat);
+      plinth.position.set(0, -0.75, -0.3);
       boxGroup.add(plinth);
 
       // Ceiling slab
