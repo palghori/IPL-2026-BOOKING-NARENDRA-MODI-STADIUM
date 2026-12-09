@@ -187,7 +187,8 @@ export function createApp({
         const takenMatch = pathname.match(/^\/api\/matches\/([^/]+)\/seats-taken$/);
         if (req.method === 'GET' && takenMatch) {
           const matchId = validateSlug(takenMatch[1], 'matchId');
-          return sendJson(res, 200, db.getTakenSeatIndices(matchId), rateHeaders);
+          const compact = reqUrl.searchParams.get('compact') === '1';
+          return sendJson(res, 200, db.getTakenSeatIndices(matchId, { compact }), rateHeaders);
         }
 
         const blockSeatsMatch = pathname.match(/^\/api\/matches\/([^/]+)\/blocks\/([^/]+)\/seats$/);

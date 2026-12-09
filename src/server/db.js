@@ -230,16 +230,24 @@ export class StadiumDatabase {
     };
   }
 
-  getTakenSeatIndices(matchId) {
-    this.requireMatch(matchId);
+  getTakenSeatIndices(matchId, { compact = false } = {}) {
+    const match = this.requireMatch(matchId);
     this.pruneExpiredHolds();
 
-    const baseTaken = INITIAL_TAKEN_PER_MATCH.get(matchId).globalTaken;
     const overrides = this.db
       .prepare(`SELECT seat_index FROM seat_overrides WHERE match_id = ?`)
       .all(matchId)
       .map((r) => Number(r.seat_index));
 
+    if (compact) {
+      return {
+        matchNo: match.matchNo,
+        totalSeats: TOTAL_BOWL_SEATS,
+        overrideIndices: overrides,
+      };
+    }
+
+    const baseTaken = INITIAL_TAKEN_PER_MATCH.get(matchId).globalTaken;
     return {
       totalSeats: TOTAL_BOWL_SEATS,
       takenIndices: [...baseTaken, ...overrides],

@@ -22,8 +22,9 @@ export function fetchMatchSummary(matchId) {
   return requestJson(`/api/matches/${encodeURIComponent(matchId)}/summary`);
 }
 
-export function fetchTakenSeats(matchId) {
-  return requestJson(`/api/matches/${encodeURIComponent(matchId)}/seats-taken`);
+export function fetchTakenSeats(matchId, { compact = true } = {}) {
+  const qs = compact ? '?compact=1' : '';
+  return requestJson(`/api/matches/${encodeURIComponent(matchId)}/seats-taken${qs}`);
 }
 
 export function fetchBlockSeats(matchId, blockId) {

@@ -280,8 +280,9 @@ class StadiumBookingApp {
   }
 
   async start() {
-    this._setProgress(20, 'Loading stadium, HDRI sky & park textures…');
-    const [{ matches }, , envRig] = await Promise.all([
+    const defaultMatchId = 'match-33';
+    this._setProgress(20, 'Loading stadium, HDRI sky & match data…');
+    const [{ matches }, , envRig, defaultSummary, defaultTaken] = await Promise.all([
       fetchMatches(),
       this._loadStadiumModel(),
       buildPhotorealEnvironment(this.scene, this.renderer, {
@@ -289,6 +290,8 @@ class StadiumBookingApp {
         shadowMapSize: this.preset.shadowMapSize,
         isHQ: this.preset.isHQ,
       }),
+      fetchMatchSummary(defaultMatchId),
+      fetchTakenSeats(defaultMatchId, { compact: true }),
     ]);
     this.envRig = envRig;
     buildImpostorParkTrees(this.scene, this.renderer, envRig.sunDir, {
@@ -305,14 +308,21 @@ class StadiumBookingApp {
       })
     );
 
-    // Default to Match 33 (GT vs MI) or Match 4
-    const defaultMatch = matches.find((m) => m.id === 'match-33') || matches[0];
+    const defaultMatch = matches.find((m) => m.id === defaultMatchId) || matches[0];
     this.matchSelect.value = defaultMatch.id;
 
-    this._setProgress(75, 'Syncing 132,000 stadium seats…');
-    await this.loadMatch(defaultMatch.id);
+    this._setProgress(82, 'Syncing 132,000 stadium seats…');
+    if (defaultMatch.id === defaultMatchId) {
+      this.currentMatchId = defaultMatchId;
+      this.summary = defaultSummary;
+      this.seatManager.applyTakenData(defaultTaken);
+      this.skyboxManager.updateSuiteAvailability(defaultSummary.skyboxes);
+      this._renderStandQuickbar();
+    } else {
+      await this.loadMatch(defaultMatch.id);
+    }
 
-    this._setProgress(92, 'Pre-compiling shaders & caching shadows…');
+    this._setProgress(94, 'Pre-compiling shaders & caching shadows…');
     this.camera.position.set(240, 210, 270);
     this.cameraRig.controls.target.set(0, 12, 0);
     this.cameraRig.controls.update();
@@ -372,7 +382,7 @@ class StadiumBookingApp {
       fetchTakenSeats(matchId),
     ]);
     this.summary = summary;
-    this.seatManager.applyTakenIndices(takenData.takenIndices);
+    this.seatManager.applyTakenData(takenData);
     this.skyboxManager.updateSuiteAvailability(summary.skyboxes);
     this._renderStandQuickbar();
     this._goAerial(true);

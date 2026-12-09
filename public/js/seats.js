@@ -6,6 +6,7 @@ import {
   TOTAL_BOWL_SEATS,
   generateSeatsForBlock,
   getTierElevation,
+  isInitiallyTaken,
 } from '../shared/stadium-config.js';
 
 const COLOR_AVAILABLE = new THREE.Color('#2563eb');
@@ -217,16 +218,28 @@ export class StadiumSeatManager {
   }
 
   /**
-   * Applies full taken-seat bitmap from backend (/api/matches/:id/seats-taken)
+   * Applies taken-seat bitmap from backend (/api/matches/:id/seats-taken?compact=1 or full)
    */
-  applyTakenIndices(takenIndices) {
+  applyTakenData(data) {
     this.takenFlags.fill(0);
-    for (const idx of takenIndices) {
-      if (idx >= 0 && idx < this.takenFlags.length) {
-        this.takenFlags[idx] = 1;
+    if (data && Number.isInteger(data.matchNo) && Array.isArray(data.overrideIndices)) {
+      const matchNo = data.matchNo;
+      for (let i = 0; i < this.takenFlags.length; i++) {
+        if (isInitiallyTaken(matchNo, i)) this.takenFlags[i] = 1;
+      }
+      for (const idx of data.overrideIndices) {
+        if (idx >= 0 && idx < this.takenFlags.length) this.takenFlags[idx] = 1;
+      }
+    } else if (data && Array.isArray(data.takenIndices)) {
+      for (const idx of data.takenIndices) {
+        if (idx >= 0 && idx < this.takenFlags.length) this.takenFlags[idx] = 1;
       }
     }
     this.refreshAllColors();
+  }
+
+  applyTakenIndices(takenIndices) {
+    this.applyTakenData({ takenIndices });
   }
 
   markSeatTaken(seatIndex) {
