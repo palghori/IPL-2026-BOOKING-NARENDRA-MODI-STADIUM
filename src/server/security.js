@@ -121,7 +121,7 @@ export function maskEmail(email) {
   return `${shown}***@${domain}`;
 }
 
-export const IMPORTMAP_HASH = 'sha256-0NpJibtJni/vs9bJacK4pk7ARr1j/VocnRgknH7kXyc=';
+export const IMPORTMAP_HASH = 'sha256-oIeVvCkv8ti/vKKHWj04lHr5lf6wzCHLO31YpFHvQ4U=';
 
 export const CSP_HEADER = [
   "default-src 'self'",

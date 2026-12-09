@@ -132,9 +132,9 @@ export class SkyboxManager {
       // World poses for camera flight & eye-level view
       boxGroup.updateMatrixWorld(true);
 
-      const interiorCameraLocal = new THREE.Vector3(3.6, 2.1, -1.7);
-      const interiorTargetLocal = new THREE.Vector3(0, 0.8, 2.5);
-      const eyeLocal = new THREE.Vector3(featuredChairPos.x, 1.28, featuredChairPos.z + 0.15);
+      const interiorCameraLocal = new THREE.Vector3(3.7, 2.25, -1.9);
+      const interiorTargetLocal = new THREE.Vector3(-0.2, 0.95, 4.5);
+      const eyeLocal = new THREE.Vector3(featuredChairPos.x, 1.32, featuredChairPos.z + 0.15);
 
       const cameraPos = interiorCameraLocal.clone().applyMatrix4(boxGroup.matrixWorld);
       const cameraTarget = interiorTargetLocal.clone().applyMatrix4(boxGroup.matrixWorld);
