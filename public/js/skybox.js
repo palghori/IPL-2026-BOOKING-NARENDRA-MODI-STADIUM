@@ -79,10 +79,10 @@ export class SkyboxManager {
       floor.receiveShadow = true;
       boxGroup.add(floor);
 
-      // Architectural structural support plinth anchoring box onto upper rim
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.9, 5.4), wallMat);
-      plinth.position.set(0, -0.75, -0.3);
-      boxGroup.add(plinth);
+      // Rear structural piers & cantilevered support beams anchoring into upper rim
+      const rearPlinth = new THREE.Mesh(new THREE.BoxGeometry(11.0, 3.2, 2.2), wallMat);
+      rearPlinth.position.set(0, -1.9, -2.0);
+      boxGroup.add(rearPlinth);
 
       // Ceiling slab
       const ceiling = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.25, 6.4), ceilingMat);

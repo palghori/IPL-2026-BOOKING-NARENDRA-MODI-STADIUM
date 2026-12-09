@@ -320,8 +320,8 @@ export const SKYBOX_SUITES = [
     gate: 'Clubhouse VIP Lift',
     priceInr: 25000,
     angleDeg: 175,
-    radius: 142.2,
-    elevation: 48.8,
+    radius: 135.2,
+    elevation: 49.0,
   },
   {
     id: 'skybox-422',
@@ -333,8 +333,8 @@ export const SKYBOX_SUITES = [
     gate: 'Clubhouse VIP Lift',
     priceInr: 25000,
     angleDeg: 185,
-    radius: 142.2,
-    elevation: 48.8,
+    radius: 135.2,
+    elevation: 49.0,
   },
   {
     id: 'skybox-518',
@@ -346,8 +346,8 @@ export const SKYBOX_SUITES = [
     gate: 'Clubhouse VIP Lift',
     priceInr: 18000,
     angleDeg: 164,
-    radius: 142.2,
-    elevation: 48.8,
+    radius: 135.2,
+    elevation: 49.0,
   },
   {
     id: 'skybox-526',
@@ -359,8 +359,8 @@ export const SKYBOX_SUITES = [
     gate: 'Clubhouse VIP Lift',
     priceInr: 18000,
     angleDeg: 196,
-    radius: 142.2,
-    elevation: 48.8,
+    radius: 135.2,
+    elevation: 49.0,
   },
 ];
 
