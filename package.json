@@ -7,7 +7,7 @@
     "start": "node src/server/server.js",
     "build": "node scripts/build-dist.mjs",
     "optimize:assets": "python3 scripts/optimize_glb.py",
-    "test": "node --test tests/db.test.mjs tests/preset.test.mjs tests/performance.test.mjs tests/build.test.mjs",
+    "test": "node --test tests/db.test.mjs tests/preset.test.mjs tests/performance.test.mjs tests/build.test.mjs tests/security.test.mjs",
     "test:backend": "node --test tests/backend.test.mjs"
   },
   "dependencies": {

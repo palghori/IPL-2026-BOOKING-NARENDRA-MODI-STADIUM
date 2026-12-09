@@ -296,12 +296,14 @@ class StadiumBookingApp {
     });
     this.matches = matches;
 
-    this.matchSelect.innerHTML = matches
-      .map(
-        (m) =>
-          `<option value="${m.id}">Match ${m.matchNo} · ${m.shortDate} · ${m.homeShort} vs ${m.awayShort} (${m.timeIst})</option>`
-      )
-      .join('');
+    this.matchSelect.replaceChildren(
+      ...matches.map((m) => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = `Match ${m.matchNo} · ${m.shortDate} · ${m.homeShort} vs ${m.awayShort} (${m.timeIst})`;
+        return opt;
+      })
+    );
 
     // Default to Match 33 (GT vs MI) or Match 4
     const defaultMatch = matches.find((m) => m.id === 'match-33') || matches[0];
@@ -378,15 +380,24 @@ class StadiumBookingApp {
 
   _renderStandQuickbar() {
     if (!this.summary) return;
-    this.standQuickbar.innerHTML = this.summary.stands
-      .map(
-        (s) => `
-        <button type="button" class="stand-pill" data-stand="${s.id}">
-          <span>${s.name}</span>
-          <span class="price-tag">from ${formatInr(s.minPriceInr)}</span>
-        </button>`
-      )
-      .join('');
+    this.standQuickbar.replaceChildren(
+      ...this.summary.stands.map((s) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'stand-pill';
+        btn.dataset.stand = s.id;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = s.name;
+
+        const priceSpan = document.createElement('span');
+        priceSpan.className = 'price-tag';
+        priceSpan.textContent = `from ${formatInr(s.minPriceInr)}`;
+
+        btn.append(nameSpan, priceSpan);
+        return btn;
+      })
+    );
   }
 
   _bindEvents() {
@@ -860,12 +871,14 @@ class StadiumBookingApp {
 
     // Populate suite picker showing live availability per match
     if (this.summary?.skyboxes) {
-      this.skyboxSelect.innerHTML = this.summary.skyboxes
-        .map(
-          (s) =>
-            `<option value="${s.id}">${s.name} · ${s.availableSeats}/${s.totalSeats} left · ${formatInr(s.priceInr)}</option>`
-        )
-        .join('');
+      this.skyboxSelect.replaceChildren(
+        ...this.summary.skyboxes.map((s) => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = `${s.name} · ${s.availableSeats}/${s.totalSeats} left · ${formatInr(s.priceInr)}`;
+          return opt;
+        })
+      );
       this.skyboxSelect.value = targetId;
       this.skyboxSelect.classList.remove('hidden');
     }
@@ -1092,12 +1105,16 @@ class StadiumBookingApp {
       crumbs.push({ step: 'VIEW', label: 'Your View' });
     }
 
-    this.breadcrumbsEl.innerHTML = crumbs
-      .map(
-        (c, i) =>
-          `<button type="button" data-step="${c.step}" class="crumb ${i === crumbs.length - 1 ? 'active' : ''}">${c.label}</button>`
-      )
-      .join('');
+    this.breadcrumbsEl.replaceChildren(
+      ...crumbs.map((c, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.step = c.step;
+        btn.className = `crumb ${i === crumbs.length - 1 ? 'active' : ''}`;
+        btn.textContent = c.label;
+        return btn;
+      })
+    );
   }
 
   _drawFrameNow(now) {

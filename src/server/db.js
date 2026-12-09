@@ -13,6 +13,7 @@ import {
   getInitialSkyboxBooked,
   isInitiallyTaken,
 } from '../shared/stadium-config.js';
+import { httpError, maskEmail } from './security.js';
 
 const MATCH_MAP = new Map(IPL_2026_MATCHES.map((m) => [m.id, m]));
 const SKYBOX_MAP = new Map(SKYBOX_SUITES.map((s) => [s.id, s]));
@@ -338,14 +339,19 @@ export class StadiumDatabase {
 
   releaseHold(matchId, seatIndex, holdToken) {
     this.requireMatch(matchId);
-    if (holdToken) {
-      this.db
-        .prepare(`DELETE FROM seat_overrides WHERE match_id = ? AND seat_index = ? AND status = 'held' AND hold_token = ?`)
-        .run(matchId, seatIndex, holdToken);
-    } else {
-      this.db
-        .prepare(`DELETE FROM seat_overrides WHERE match_id = ? AND seat_index = ? AND status = 'held'`)
-        .run(matchId, seatIndex);
+    if (!holdToken) {
+      throw httpError(400, 'holdToken is required to release a seat hold');
+    }
+    const res = this.db
+      .prepare(`DELETE FROM seat_overrides WHERE match_id = ? AND seat_index = ? AND status = 'held' AND hold_token = ?`)
+      .run(matchId, seatIndex, holdToken);
+    if (res.changes === 0) {
+      const existing = this.db
+        .prepare(`SELECT status FROM seat_overrides WHERE match_id = ? AND seat_index = ?`)
+        .get(matchId, seatIndex);
+      if (existing && existing.status === 'held') {
+        throw httpError(403, 'Cannot release a hold owned by another fan');
+      }
     }
     return { released: true };
   }
@@ -364,7 +370,7 @@ export class StadiumDatabase {
     const cleanName = String(fanName).trim() || 'Cricket Fan';
     const cleanEmail = String(fanEmail).trim() || 'fan@matchday.in';
     const now = Date.now();
-    const bookingCode = `NMS-${match.matchNo}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const bookingCode = `NMS-${match.matchNo}-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
 
     this.db.exec('BEGIN IMMEDIATE');
     try {
@@ -476,7 +482,7 @@ export class StadiumDatabase {
             err.statusCode = 409;
             throw err;
           }
-          if (existingSeat.hold_token && holdToken && existingSeat.hold_token !== holdToken) {
+          if (existingSeat.hold_token && existingSeat.hold_token !== holdToken) {
             const err = new Error('Seat is held by another fan');
             err.statusCode = 409;
             throw err;
@@ -590,7 +596,7 @@ export class StadiumDatabase {
       isSkybox: Boolean(row.is_skybox),
       skyboxId: row.skybox_id,
       fanName: row.fan_name,
-      fanEmail: row.fan_email,
+      fanEmail: maskEmail(row.fan_email),
       qrPayload: row.qr_payload,
       createdAt: row.created_at,
     };
