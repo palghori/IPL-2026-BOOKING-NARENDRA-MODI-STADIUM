@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import { StadiumDatabase } from '../src/server/db.js';
 import {
@@ -99,4 +102,15 @@ test('Rate Limiter, Strict CORS & Security Headers', () => {
   assert.ok(SECURITY_HEADERS['Content-Security-Policy'].includes("object-src 'none'"));
   assert.equal(SECURITY_HEADERS['X-Frame-Options'], 'DENY');
   assert.equal(SECURITY_HEADERS['X-Content-Type-Options'], 'nosniff');
+
+  // Verify CSP script-src includes the exact SHA-256 hash of public/index.html's importmap
+  const indexPath = path.resolve(import.meta.dirname, '../public/index.html');
+  const html = fs.readFileSync(indexPath, 'utf-8');
+  const match = html.match(/<script type="importmap">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'Expected <script type="importmap"> in public/index.html');
+  const expectedHash = `sha256-${crypto.createHash('sha256').update(match[1], 'utf-8').digest('base64')}`;
+  assert.ok(
+    SECURITY_HEADERS['Content-Security-Policy'].includes(`'${expectedHash}'`),
+    `CSP must allow importmap hash '${expectedHash}'`
+  );
 });

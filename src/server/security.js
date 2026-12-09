@@ -121,9 +121,11 @@ export function maskEmail(email) {
   return `${shown}***@${domain}`;
 }
 
+export const IMPORTMAP_HASH = 'sha256-0NpJibtJni/vs9bJacK4pk7ARr1j/VocnRgknH7kXyc=';
+
 export const CSP_HEADER = [
   "default-src 'self'",
-  "script-src 'self' https://www.youtube.com https://s.ytimg.com",
+  `script-src 'self' '${IMPORTMAP_HASH}' https://www.youtube.com https://s.ytimg.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://i.ytimg.com",
   "connect-src 'self' blob: data: https://www.youtube.com",
